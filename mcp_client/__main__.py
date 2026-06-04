@@ -32,3 +32,11 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+def cli_main():
+    """
+    Entry point for the mcp-client CLI app.
+    Need this function because the setuptools build system can’t handle async functions like main() (that only supports synchronous callables)
+
+    """
+    asyncio.run(main())

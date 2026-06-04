@@ -10,13 +10,21 @@ argparse module is part of the Python standard library and provides a quick way 
 """
 
 
+DEFAULT_SERVER_PATH = pathlib.Path("mcp_server/mcp_server.py")
+
+
 def parse_args():
     """Parse command line arguments and return parsed args."""
     parser = argparse.ArgumentParser(description="A minimal MCP client")
     parser.add_argument(
         "server_path",
         type=pathlib.Path,
-        help="path to the MCP server script",
+        nargs="?",
+        default=DEFAULT_SERVER_PATH,
+        help=(
+            "path to the MCP server script "
+            f"(default: {DEFAULT_SERVER_PATH})"
+        ),
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(

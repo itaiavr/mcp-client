@@ -1,10 +1,30 @@
 [project]
 name = "mcp-client"
 version = "0.1.0"
-description = "Add your description here"
+description = "MCP client for testing MCP servers."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "mcp>=1.27.2",
     "openai>=2.40.0",
 ]
+
+
+
+# Make the MCP Client App Installable
+# use uv to build and install your MCP client locally with an editable install.
+[project.scripts] # set up the entry-point script in the [project.scripts] table.
+mcp-client = "mcp_client.__main__:cli_main"
+
+[build-system] # use setuptools as the build system, which is configured in the [build-system] table.
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mcp_client*"]  # Only include mcp_client package
+exclude = ["mcp_server*"]  # Explicitly exclude mcp_server
+
+
+# NOTE: Because this project includes a test MCP server in a top-level folder,
+# you must instruct the build system to exclude this folder from the build.
+# That’s what you do in the [tool.setuptools.packages.find] table.

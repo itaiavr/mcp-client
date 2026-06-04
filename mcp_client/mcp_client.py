@@ -5,6 +5,10 @@ from typing import Any, Awaitable, Callable, ClassVar, Self
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from mcp_client import chat
+from mcp_client.handlers import OpenAIQueryHandler
+
+
 class MCPClient:
     """MCP client to interact with MCP server.
     MCPClient class as an asynchronous context manager
@@ -60,3 +64,58 @@ class MCPClient:
             return client_session
         except Exception:
             raise RuntimeError("Error: Failed to connect to server")
+
+    async def list_all_members(self) -> None:
+        """
+        list_all_members() function: will be part of the public interface of MCPClient
+        List all available tools, prompts, and resources.
+        The --members command-line option will provide a complete list of the target MCP server’s members or primitives.
+        will print a heading for the list of members
+        """
+        print("MCP Server Members:")
+        print("=" * 50)
+
+        sections = {
+            "tools": self.client_session.list_tools,
+            "prompts": self.client_session.list_prompts,
+            "resources": self.client_session.list_resources,
+        }
+        for section, listing_method in sections.items():
+            await self._list_section(section, listing_method)
+
+        print("\n" + "=" * 50)
+
+    async def _list_section(
+            self,
+            section: str,
+            list_method: Callable[[], Awaitable[Any]],
+    ) -> None:
+        """
+        This retrieves the data from the MCP server
+        :param section: section name, such as "tools", "prompts", or "resources"
+        :param list_method: ClientSession.list_* method object as arguments
+        :return:
+        """
+        try:
+            items = getattr(await list_method(), section)
+            if items:
+                print(f"\n{section.upper()} ({len(items)}):")
+                print("-" * 30)
+                for item in items:
+                    description = item.description or "No description"
+                    print(f" > {item.name} - {description}")
+            else:
+                print(f"\n{section.upper()}: None available")
+        except Exception as e:
+            print(f"\n{section.upper()}: Error - {e}")
+
+    async def run_chat(self) -> None:
+        """
+        Start interactive chat with MCP server using OpenAI.
+        Create the AI handler for the chat session
+        """
+        try:
+            handler = OpenAIQueryHandler(self.client_session)
+            await chat.run_chat(handler)
+        except RuntimeError as e:
+            print(e)

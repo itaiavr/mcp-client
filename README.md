@@ -21,3 +21,9 @@ MCP supports two transport mechanisms:
 Stdio transport: Uses standard input/output streams for direct communication between local processes on the same machine.
 Streamable HTTP transport: Uses HTTP POST requests for client-to-server messages, enabling communication with remote servers.
 In this Project, you’ll use the stdio transport mechanism to connect the MCP client to a test server.
+
+
+commit new code by:
+git add .
+git commit -m "my comment"
+git push -u origin main
